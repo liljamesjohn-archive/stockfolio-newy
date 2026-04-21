@@ -56,4 +56,22 @@ if echo "$COMMAND" | grep -qE "git\s+add\s+(-A|--all|-u|--update)\b|git\s+add\s+
   block "Blind staging. Add files by name instead."
 fi
 
+# Current branch (may be empty outside a repo or during detached HEAD)
+current_branch=$(git rev-parse --abbrev-ref HEAD 2>/dev/null || echo "")
+
+# Direct push to main — explicit target
+if echo "$COMMAND" | grep -qE "git\s+push\s" && echo "$COMMAND" | grep -qE "(^|[[:space:]]|:)main([[:space:]]|$|:)"; then
+  block "Direct push to 'main' is forbidden. Open a PR from a feature branch."
+fi
+
+# Bare push ('git push' or 'git push origin') while HEAD is on main
+if echo "$COMMAND" | grep -qE "^[[:space:]]*git\s+push(\s+origin)?\s*$" && [ "$current_branch" = "main" ]; then
+  block "Bare push while on 'main' is forbidden. Branch first via git-branch."
+fi
+
+# Warn when branching from a non-main base (stacked branches complicate review)
+if echo "$COMMAND" | grep -qE "git\s+(checkout\s+-b|switch\s+-c)\s" && [ -n "$current_branch" ] && [ "$current_branch" != "main" ]; then
+  echo "WARN: branching from '$current_branch' (not main). Stacked branches make review harder; consider 'git switch main && git pull --ff-only' first." >&2
+fi
+
 exit 0
