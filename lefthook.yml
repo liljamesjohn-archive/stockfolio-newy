@@ -18,5 +18,13 @@ pre-commit:
 
 pre-push:
   jobs:
+    - run: |
+        branch=$(git rev-parse --abbrev-ref HEAD)
+        if [ "$branch" = "main" ]; then exit 0; fi
+        if ! echo "$branch" | grep -qE '^(feat|fix|chore|docs|refactor|test|perf|ci|build)/[a-z0-9][a-z0-9-]{1,39}$'; then
+          echo "Branch name '$branch' does not match required pattern:" >&2
+          echo "  ^(feat|fix|chore|docs|refactor|test|perf|ci|build)/[a-z0-9][a-z0-9-]{1,39}$" >&2
+          exit 1
+        fi
     - run: pnpm turbo run check-types
     - run: pnpm turbo run build
