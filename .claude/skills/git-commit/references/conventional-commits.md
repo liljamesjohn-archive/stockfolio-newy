@@ -41,6 +41,7 @@ The body is always a bulleted list. Prefer bullets that cover, when useful:
 
 - imperative mood: `add`, `fix`, `remove`, `cache`, `rename`
 - concise and specific
+- **≤ 72 characters** including the `type(scope):` prefix — hard cap, do not exceed
 - no trailing period
 - avoid file names unless they matter to intent
 - avoid repeating the type in prose

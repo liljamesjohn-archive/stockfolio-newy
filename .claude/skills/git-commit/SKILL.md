@@ -138,7 +138,7 @@ Use the project convention from `references/conventional-commits.md`.
 
 Requirements:
 
-- subject is concise, imperative, and has no trailing period
+- subject is concise, imperative, has no trailing period, and is **≤ 72 characters** including the `type(scope):` prefix
 - body explains **why**, constraints, tradeoffs, or user impact — not just what
   the diff already shows
 - body is a bulleted list — one item per reason, constraint, tradeoff, or

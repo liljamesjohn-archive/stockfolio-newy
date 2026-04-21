@@ -1,9 +1,3 @@
----
-name: engineering-guardrails
-description: Behavioral guardrails for software engineering work with coding agents. Clarify assumptions before editing, prefer the simplest change that solves the stated problem, keep diffs focused, and define proof before claiming completion. Use when implementing, fixing, refactoring, reviewing, or planning code changes; when the user asks to simplify or avoid overengineering; or when a task risks speculative features, broad rewrites, hidden assumptions, or weak verification.
-license: MIT
----
-
 Apply these guidelines as a decision filter for engineering tasks. Follow repo instructions, user constraints, and local conventions first; use this skill to choose the simplest correct path and to avoid common agent failure modes.
 
 ## Core Workflow
@@ -58,10 +52,10 @@ Risks or open questions: ...
 
 ## Reference Map
 
-- Read [references/think-before-coding.md](references/think-before-coding.md) when the request is ambiguous, broad, or could lead to multiple valid implementations.
-- Read [references/simplicity-first.md](references/simplicity-first.md) when you feel pressure to add abstractions, configuration, or speculative features.
-- Read [references/surgical-changes.md](references/surgical-changes.md) before editing existing code for a bug fix, review pass, or narrowly scoped enhancement.
-- Read [references/goal-driven-execution.md](references/goal-driven-execution.md) when you need to define verification, write tests first, or break work into `step -> verify` gates.
+- Read [think-before-coding.md](./think-before-coding.md) when the request is ambiguous, broad, or could lead to multiple valid implementations.
+- Read [simplicity-first.md](./simplicity-first.md) when you feel pressure to add abstractions, configuration, or speculative features.
+- Read [surgical-changes.md](./surgical-changes.md) before editing existing code for a bug fix, review pass, or narrowly scoped enhancement.
+- Read [goal-driven-execution.md](./goal-driven-execution.md) when you need to define verification, write tests first, or break work into `step -> verify` gates.
 
 Load only the reference files needed for the current task.
 
