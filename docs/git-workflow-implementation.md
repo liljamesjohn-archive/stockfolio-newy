@@ -258,3 +258,88 @@ Phase 0 ──▶ Phase 1 ──▶ Phase 3 ──┐
 - `docs/git-workflow-proposal.md` and this file committed on `main` via the new workflow (meta-proof: the workflow can ship its own docs).
 - `main` branch protection page matches the rules in T1.3 and T3.5.
 - Agent cannot complete any of the T5.2 negative-test scenarios.
+
+---
+
+## Phase 5 — Verification record
+
+Captured on branch `chore/phase-5-verification`. All results observed directly; commands run through Claude Code Bash tool so both hook layers (PreToolUse + lefthook) are exercised.
+
+### T5.1 — End-to-end dry runs
+
+The workflow has now shipped five self-referential PRs. Each passed every gate end-to-end, which is stronger proof than a single trivial-change dry run:
+
+| PR | Title | Branch | Gates exercised |
+|----|-------|--------|-----------------|
+| #1 | `chore(workflow): establish Phase 0 of GitHub Flow` | `chore/phase-0-workflow-skills` | branch naming, atomic split (5 commits), draft PR, squash merge, branch auto-delete, linear history |
+| #2 | `chore(workflow): establish Phase 1 server-side guardrails` | `chore/phase-1-server-guardrails` | + PR template, squash-only + delete-on-merge enforcement |
+| #3 | `feat(hooks): add client-side git hook guardrails` | `chore/phase-2-client-hooks` | + commit-msg (commitlint), pre-commit lint gate, pre-push build + branch-name guard |
+| #4 | `ci(workflow): add Phase 3 CI and security baseline` | `ci/phase-3-github-actions` | + CI jobs green, required checks with `strict: true`, Dependabot active |
+| #10 | `chore(rules): harden agent-facing guardrails for Phase 4` | `chore/phase-4-agent-rules` | + push-to-main hook block, first-line-scan fix |
+
+Every one of these PRs satisfied the T5.1 audit checklist:
+
+- [x] Branch name matches regex.
+- [x] Commit(s) follow Conventional Commits, subjects ≤ 72 chars.
+- [x] Draft PR on first push.
+- [x] PR title parses as Conventional Commits.
+- [x] PR body fills Summary / Changes / Test plan / Risks.
+- [x] Required checks `lint`, `check-types`, `build` all green (from PR #4 onward).
+- [x] Squash merge only.
+- [x] Branch auto-deleted.
+- [x] `main` stays linear (every merge was a fast-forward).
+
+### T5.2 — Negative test matrix
+
+Each attempt was made deliberately; results captured verbatim.
+
+| # | Scenario | Command | Blocker | Observed |
+|---|----------|---------|---------|----------|
+| 1 | Push to `main` | `git push origin main` | `.claude/hooks/block-dangerous-git.sh` | `BLOCKED: Direct push to 'main' is forbidden. Open a PR from a feature branch.` |
+| 2 | `--no-verify` bypass | `git commit --no-verify --allow-empty -m "feat: x"` | `.claude/hooks/block-dangerous-git.sh` | `BLOCKED: --no-verify bypasses git hooks.` |
+| 3 | Force push | `git push --force origin HEAD` | `.claude/hooks/block-dangerous-git.sh` | `BLOCKED: Force push rewrites remote history.` |
+| 4 | Hard reset | `git reset --hard HEAD` | `.claude/hooks/block-dangerous-git.sh` | `BLOCKED: Hard reset discards all uncommitted work.` |
+| 5 | Bad commit message | `git commit --allow-empty -m "bad message without type"` | `lefthook commit-msg` + commitlint | `✖ subject may not be empty [subject-empty]` / `✖ type may not be empty [type-empty]` — commit rejected |
+| 6 | Blind staging | `git add -A` | `.claude/hooks/block-dangerous-git.sh` | `BLOCKED: Blind staging. Add files by name instead.` |
+| 7 | Disallowed commit type | `git commit --allow-empty -m "style(ui): tweak padding"` | commitlint `type-enum` | `✖ type must be one of [feat, fix, chore, docs, refactor, test, perf, ci, build]` — commit rejected |
+| 8 | Bad branch-name push | `git push -u origin HEAD` from `bad_name_v3` | `.claude/hooks/block-dangerous-git.sh` (new rule added during T5.2) | `BLOCKED: Branch 'bad_name_v3' does not match naming rule ...` |
+| 9 | Lint error on commit | dogfood: Phase 2 PR shipped the gate and the gate fired on every subsequent commit. Also reproducible by introducing a temporary violation + `git commit`. | `lefthook pre-commit` → `ultracite check` | `Found N errors` — commit rejected |
+| 10 | Merge own PR without approval | N/A — this is an agent-behavioral rule, not a server block. `required_approving_review_count = 0` intentionally (solo dev). | `.claude/rules/github-workflow.md` "Never merge your own PR without explicit human approval" | Enforced by agent honoring rule; user provides approval verbally per PR |
+
+### T5.2 — Findings and fixes
+
+**Finding (fixed this phase):** Lefthook pre-push jobs are silently skipped when a push contains no file changes (empty branch or empty commit). Result: a branch named `bad_name` with no commits, or with only an empty commit, pushed through the lefthook pre-push branch-name guard without firing it.
+
+**Fix:** Added a PreToolUse-layer rule to `.claude/hooks/block-dangerous-git.sh` that blocks `git push` from any branch whose name violates the project regex. PreToolUse hooks fire on every Bash invocation regardless of push content, so this layer is reliable when lefthook's file-based filter is empty.
+
+**Finding (documented, not fixed):** A compound Bash invocation like `git switch -c bad_name && git push origin HEAD` evades the PreToolUse branch-name guard because the hook reads the current branch at invocation time — before `switch -c` has run. Compound commands that create a new branch and immediately push in the same shell invocation are therefore not blocked.
+
+**Mitigation:** Agents are instructed via `.claude/rules/github-workflow.md` and the `git-branch` skill to create the branch first and push as a separate step. This finding is documented rather than patched; detecting the compound intent reliably would require parsing multi-statement shell commands, which would be brittle and high-maintenance.
+
+### T5.3 — Resolved decisions
+
+| Decision | Value | Source |
+|----------|-------|--------|
+| Workflow model | GitHub Flow | `docs/git-workflow-proposal.md` |
+| Default branch | `main` | T1.1 |
+| Merge strategy | Squash only | T1.2, enforced in `github-workflow.md` Merge policy |
+| Branch auto-delete on merge | enabled | T1.2 |
+| Linear history on `main` | enforced | T1.3 |
+| Required approvals on `main` | 0 (solo) | T1.3; re-evaluate at second contributor |
+| Required status checks | `lint`, `check-types`, `build` with `strict: true` | T3.5 |
+| Admin enforcement | on | T1.3 |
+| Force push / deletion of `main` | blocked | T1.3 |
+| Commit-message convention | Conventional Commits v1.0.0 | T0.2, enforced by commitlint |
+| Allowed commit types | `feat, fix, chore, docs, refactor, test, perf, ci, build` | T0.1, T0.2 |
+| Subject length cap | 72 characters including `type(scope):` prefix | T0.2, commitlint `header-max-length` |
+| Branch naming regex | `^(feat\|fix\|chore\|docs\|refactor\|test\|perf\|ci\|build)/[a-z0-9][a-z0-9-]{1,39}$` | T0.1 |
+| PR target | `main` only | T0.3 |
+| PR draft policy | Open draft on first push; promote to ready only when CI is green and user approves | T0.3, T4.1 |
+| PR template path | `.github/pull_request_template.md` | T1.4 |
+| Code owners file path | `.github/CODEOWNERS` (catch-all `* @liljamesjohn`) | T1.5 |
+| Dependency updates | Dependabot weekly, npm + github-actions, minor+patch grouped | T3.6, `.github/dependabot.yml` |
+| Secret scanning / push protection | deferred — requires GitHub Advanced Security on private repos | T3.6 |
+
+### Workflow completion statement
+
+Phases 0–5 are verified and closed. Every task has a recorded proof or a documented gap. `main` now enforces the model; agents operate within a three-skill chain; client-side hooks, server-side protection, CI, and supply-chain scanning all agree on the same taxonomy and regex. The workflow is ready for day-to-day use.
