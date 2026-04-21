@@ -1,0 +1,28 @@
+{
+  "name": "@repo/supabase",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "check-types": "tsc --noEmit",
+    "clean": "git clean -xdf .turbo node_modules"
+  },
+  "dependencies": {
+    "@supabase/ssr": "^0.10.2",
+    "@supabase/supabase-js": "^2.104.0"
+  },
+  "peerDependencies": {
+    "@t3-oss/env-nextjs": "catalog:",
+    "next": "catalog:",
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/typescript-config": "workspace:*",
+    "typescript": "catalog:"
+  },
+  "exports": {
+    "./server": "./src/clients/server.ts",
+    "./proxy": "./src/clients/proxy.ts",
+    "./types": "./src/types/index.ts",
+    "./keys": "./src/keys.ts"
+  }
+}
