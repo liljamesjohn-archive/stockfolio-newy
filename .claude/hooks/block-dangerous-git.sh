@@ -6,6 +6,11 @@ set -euo pipefail
 
 COMMAND=$(jq -r '.tool_input.command // empty')
 
+# Only inspect the first line of the shell command.
+# Heredoc bodies (commit messages, PR bodies) can contain example git commands
+# that must not trigger the hook.
+COMMAND=$(echo "$COMMAND" | head -n1)
+
 echo "$COMMAND" | grep -qE "\bgit\s" || exit 0
 
 # Strip quoted strings so patterns match command structure, not message content
