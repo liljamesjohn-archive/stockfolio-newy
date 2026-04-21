@@ -1,0 +1,14 @@
+{
+  "name": "@repo/database",
+  "version": "0.0.1",
+  "private": true,
+  "scripts": {
+    "dev": "supabase start",
+    "diff": "supabase db diff -f $(date +%s) --schema private,public,auth,storage",
+    "migrate": "supabase stop && pnpm run diff && supabase start && supabase migration up && pnpm run gen-types",
+    "gen-types": "supabase gen types typescript --local --schema public,auth,storage > ../../packages/supabase/src/types/database.ts"
+  },
+  "dependencies": {
+    "supabase": "^2.93.0"
+  }
+}
