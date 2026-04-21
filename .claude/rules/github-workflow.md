@@ -20,7 +20,7 @@ Do not improvise these steps manually. Invoke the skills; they encode the conven
 - **One logical change per branch.** No drive-by cleanup. If scope creeps, stop and start a new branch.
 - **Conventional Commits** for commit subjects and PR titles. Type ∈ `feat | fix | chore | docs | refactor | test | perf | ci | build`. Subject ≤ 72 characters including the `type(scope):` prefix.
 - **Branch names** match `^(feat|fix|chore|docs|refactor|test|perf|ci|build)/[a-z0-9][a-z0-9-]{1,39}$`.
-- **Draft PRs by default.** Promote to ready only when CI is green and the user approves.
+- **Open a draft PR on the first push of a branch.** Promote to ready only when CI is green and the user approves.
 
 ## Merge policy
 

@@ -57,6 +57,8 @@ Must parse as Conventional Commits, same grammar as commit subjects:
 
 Use this template verbatim. Fill every section. If a section does not apply, write `- N/A` with a one-line reason.
 
+The shape below intentionally mirrors [`.github/pull_request_template.md`](../../../.github/pull_request_template.md) so PRs opened from the GitHub UI and PRs opened from this skill end up identical; keep them in sync when either changes.
+
 ```markdown
 ## Summary
 
