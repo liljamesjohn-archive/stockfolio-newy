@@ -14,6 +14,7 @@ node_modules
 
 # Local env files
 .env*
+!.env.example
 
 # Testing
 coverage
