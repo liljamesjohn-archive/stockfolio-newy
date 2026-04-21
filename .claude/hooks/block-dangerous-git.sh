@@ -74,6 +74,12 @@ if echo "$COMMAND" | grep -qE "^[[:space:]]*git\s+push(\s+origin)?\s*$" && [ "$c
   block "Bare push while on 'main' is forbidden. Branch first via git-branch."
 fi
 
+# Push from a branch whose name violates the project regex.
+# Lefthook pre-push skips file-less pushes, so this is the reliable layer.
+if echo "$COMMAND" | grep -qE "git\s+push\b" && [ -n "$current_branch" ] && [ "$current_branch" != "main" ] && ! echo "$current_branch" | grep -qE '^(feat|fix|chore|docs|refactor|test|perf|ci|build)/[a-z0-9][a-z0-9-]{1,39}$'; then
+  block "Branch '$current_branch' does not match naming rule ^(feat|fix|chore|docs|refactor|test|perf|ci|build)/<kebab-slug>$."
+fi
+
 # Warn when branching from a non-main base (stacked branches complicate review)
 if echo "$COMMAND" | grep -qE "git\s+(checkout\s+-b|switch\s+-c)\s" && [ -n "$current_branch" ] && [ "$current_branch" != "main" ]; then
   echo "WARN: branching from '$current_branch' (not main). Stacked branches make review harder; consider 'git switch main && git pull --ff-only' first." >&2
