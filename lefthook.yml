@@ -1,3 +1,7 @@
+commit-msg:
+  jobs:
+    - run: pnpm exec commitlint --edit {1}
+
 pre-commit:
   jobs:
     - run: pnpm dlx ultracite fix
