@@ -19,3 +19,4 @@ pre-commit:
 pre-push:
   jobs:
     - run: pnpm turbo run check-types
+    - run: pnpm turbo run build
