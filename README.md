@@ -1,159 +1,54 @@
-# Turborepo starter
+# Stockfolio
 
-This Turborepo starter is maintained by the Turborepo core team.
+Turborepo monorepo. Next.js dashboard, Supabase backend, shared packages.
 
-## Using this example
+## Structure
 
-Run the following command:
+- `apps/dashboard` — Next.js 16 app (React 19, React Compiler, Tailwind v4)
+- `apps/database` — Supabase CLI project (local DB, migrations, types gen)
+- `packages/supabase` — server-side Supabase clients + env schema
+- `packages/typescript-config` — shared `tsconfig` presets
 
-```sh
-npx create-turbo@latest
-```
+## Prerequisites
 
-## What's inside?
+- Node `>=20.9`
+- pnpm `10` (`corepack enable`)
+- Docker (for local Supabase)
+- [Supabase CLI](https://supabase.com/docs/guides/local-development/cli/getting-started)
 
-This Turborepo includes the following packages/apps:
-
-### Apps and Packages
-
-- `docs`: a [Next.js](https://nextjs.org/) app
-- `web`: another [Next.js](https://nextjs.org/) app
-- `@repo/ui`: a stub React component library shared by both `web` and `docs` applications
-- `@repo/eslint-config`: `eslint` configurations (includes `eslint-config-next` and `eslint-config-prettier`)
-- `@repo/typescript-config`: `tsconfig.json`s used throughout the monorepo
-
-Each package/app is 100% [TypeScript](https://www.typescriptlang.org/).
-
-### Utilities
-
-This Turborepo has some additional tools already setup for you:
-
-- [TypeScript](https://www.typescriptlang.org/) for static type checking
-- [ESLint](https://eslint.org/) for code linting
-- [Prettier](https://prettier.io) for code formatting
-
-### Build
-
-To build all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
+## Setup
 
 ```sh
-cd my-turborepo
-turbo build
+pnpm install
+cp apps/dashboard/.env.example apps/dashboard/.env.local
+pnpm --filter @repo/database dev        # starts local Supabase stack
+pnpm --filter @repo/database gen-types  # regenerates packages/supabase/src/types/database.ts
+pnpm dev                                # runs all apps in dev mode
 ```
 
-Without global `turbo`, use your package manager:
+Copy `SUPABASE_PUBLISHABLE_KEY` from the `supabase start` output into `apps/dashboard/.env.local`.
 
-```sh
-cd my-turborepo
-npx turbo build
-pnpm dlx turbo build
-pnpm exec turbo build
-```
+## Common scripts
 
-You can build a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
+| Command | Action |
+|---|---|
+| `pnpm dev` | Run dev across workspaces (turbo) |
+| `pnpm build` | Build all apps |
+| `pnpm check-types` | Type-check all workspaces |
+| `pnpm lint` | Ultracite check |
+| `pnpm format` | Ultracite fix |
+| `pnpm clean` | Remove `node_modules` tree-wide |
 
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
+## Database workflow
 
-```sh
-turbo build --filter=docs
-```
+- `pnpm --filter @repo/database diff` — generate migration from local schema drift
+- `pnpm --filter @repo/database migrate` — rebuild DB, apply migrations, regen types
+- `pnpm --filter @repo/database gen-types` — regenerate `packages/supabase/src/types/database.ts` from local DB
 
-Without global `turbo`:
+Generated types are linter-excluded (`biome.jsonc`).
 
-```sh
-npx turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-pnpm exec turbo build --filter=docs
-```
+## Conventions
 
-### Develop
-
-To develop all apps and packages, run the following command:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo dev
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo dev
-pnpm exec turbo dev
-pnpm exec turbo dev
-```
-
-You can develop a specific package by using a [filter](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters):
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo dev --filter=web
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-pnpm exec turbo dev --filter=web
-```
-
-### Remote Caching
-
-> [!TIP]
-> Vercel Remote Cache is free for all plans. Get started today at [vercel.com](https://vercel.com/signup?utm_source=remote-cache-sdk&utm_campaign=free_remote_cache).
-
-Turborepo can use a technique known as [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching) to share cache artifacts across machines, enabling you to share build caches with your team and CI/CD pipelines.
-
-By default, Turborepo will cache locally. To enable Remote Caching you will need an account with Vercel. If you don't have an account you can [create one](https://vercel.com/signup?utm_source=turborepo-examples), then enter the following commands:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed (recommended):
-
-```sh
-cd my-turborepo
-turbo login
-```
-
-Without global `turbo`, use your package manager:
-
-```sh
-cd my-turborepo
-npx turbo login
-pnpm exec turbo login
-pnpm exec turbo login
-```
-
-This will authenticate the Turborepo CLI with your [Vercel account](https://vercel.com/docs/concepts/personal-accounts/overview).
-
-Next, you can link your Turborepo to your Remote Cache by running the following command from the root of your Turborepo:
-
-With [global `turbo`](https://turborepo.dev/docs/getting-started/installation#global-installation) installed:
-
-```sh
-turbo link
-```
-
-Without global `turbo`:
-
-```sh
-npx turbo link
-pnpm exec turbo link
-pnpm exec turbo link
-```
-
-## Useful Links
-
-Learn more about the power of Turborepo:
-
-- [Tasks](https://turborepo.dev/docs/crafting-your-repository/running-tasks)
-- [Caching](https://turborepo.dev/docs/crafting-your-repository/caching)
-- [Remote Caching](https://turborepo.dev/docs/core-concepts/remote-caching)
-- [Filtering](https://turborepo.dev/docs/crafting-your-repository/running-tasks#using-filters)
-- [Configuration Options](https://turborepo.dev/docs/reference/configuration)
-- [CLI Usage](https://turborepo.dev/docs/reference/command-line-reference)
+- Shared dependency versions live in `pnpm-workspace.yaml` under `catalog:`. Reference as `"next": "catalog:"` in workspace `package.json`s.
+- Code standards enforced by [Ultracite](https://www.ultracite.ai/). Pre-commit hook runs `ultracite fix`; pre-push runs type-check.
+- TypeScript presets in `@repo/typescript-config` (`base.json`, `nextjs.json`, `react-library.json`).

@@ -5,17 +5,34 @@
     "build": {
       "dependsOn": ["^build"],
       "inputs": ["$TURBO_DEFAULT$", ".env*"],
-      "outputs": [".next/**", "!.next/cache/**"]
-    },
-    "lint": {
-      "dependsOn": ["^lint"]
+      "outputs": [".next/**", "!.next/cache/**"],
+      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]
     },
     "check-types": {
       "dependsOn": ["^check-types"]
     },
     "dev": {
       "cache": false,
-      "persistent": true
+      "persistent": true,
+      "env": ["SUPABASE_URL", "SUPABASE_PUBLISHABLE_KEY"]
+    },
+    "lint": {
+      "cache": false
+    },
+    "format": {
+      "cache": false
+    },
+    "clean": {
+      "cache": false
+    },
+    "//#lint": {
+      "cache": false
+    },
+    "//#format": {
+      "cache": false
+    },
+    "//#clean": {
+      "cache": false
     }
   }
 }
