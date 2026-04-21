@@ -1,7 +1,9 @@
 {
   "devDependencies": {
-    "@repo/typescript-config": "workspace:*",
     "@biomejs/biome": "2.4.12",
+    "@commitlint/cli": "^20.5.0",
+    "@commitlint/config-conventional": "^20.5.0",
+    "@repo/typescript-config": "workspace:*",
     "lefthook": "^2.1.6",
     "turbo": "^2.9.6",
     "typescript": "catalog:",
