@@ -10,7 +10,7 @@ Prefer these over running raw `git`/`gh` commands:
 | Turn working-tree changes into commits | `git-commit`           |
 | Push branch and open draft PR          | `git-pull-request`     |
 
-Each skill encodes the conventions from `github-workflow.md`. Invoke by name instead of scripting the steps manually.
+Each skill encodes the conventions from `docs/git-workflow.md`. Invoke by name instead of scripting the steps manually.
 
 ## Deployment
 
