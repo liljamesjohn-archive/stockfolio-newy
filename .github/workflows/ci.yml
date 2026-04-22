@@ -50,3 +50,28 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm turbo run build
+
+  db-check:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: apps/database
+    steps:
+      - uses: actions/checkout@v6
+      - run: corepack enable
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: pnpm
+      - uses: supabase/setup-cli@v1
+        with:
+          version: 2.93.0
+      - run: pnpm install --frozen-lockfile
+        working-directory: ${{ github.workspace }}
+      - run: supabase db start
+      - name: Regenerate types from local schema
+        run: pnpm --filter @repo/database gen-types
+        working-directory: ${{ github.workspace }}
+      - name: Fail if committed types drift from schema
+        run: git diff --exit-code packages/supabase/src/types/database.ts
+        working-directory: ${{ github.workspace }}

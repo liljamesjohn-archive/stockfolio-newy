@@ -26,3 +26,11 @@ Subject ≤ 72 characters. Keep this PR focused on one logical change.
 <!-- Known risks, migration notes, or "none" with a one-line justification. Rollback note if the change isn't a pure revert. -->
 
 -
+
+## Database migration checklist
+
+<!-- Remove section if no SQL changes. -->
+
+- [ ] Reviewed generated SQL in `apps/database/supabase/migrations/*.sql`
+- [ ] Migration is additive (old app build keeps working during deploy window)
+- [ ] Regenerated `packages/supabase/src/types/database.ts` and committed
