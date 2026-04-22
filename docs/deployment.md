@@ -1,79 +1,75 @@
 # Deployment
 
-How Stockfolio ships to production. Production-only today; staging is deferred.
-
-The Next.js dashboard runs on Vercel. The Postgres schema lives in a hosted Supabase project. The two are deployed independently and coordinated by convention rather than infrastructure, so the rules below matter as much as the topology diagram.
+Production-only. Next.js dashboard → Vercel. Postgres schema → Supabase. Independent deploys, coordinated by convention.
 
 ## Topology
 
 ```
-PR                →  CI:  lint · check-types · build · db-check · Vercel preview
-main (squash)     →  Vercel Git integration auto-deploys apps/dashboard
-                  →  Deploy DB migrations workflow (manual dispatch)
+PR      → CI: lint · check-types · build · db-check · Vercel preview
+main    → Vercel Git integration auto-deploys apps/dashboard
+        → Deploy DB migrations workflow (manual dispatch)
 ```
 
-- `apps/dashboard` is the only deployable application. `apps/database` is CLI tooling for local schema work and is never deployed.
-- Vercel's skip-unaffected detection handles no-op pushes: when a commit does not touch `apps/dashboard`'s dependency graph, Vercel skips the build automatically. No custom `ignoreCommand` is needed.
-- Migrations must be additive. Old dashboard builds must keep working against the new schema for the window between DB apply and the next Vercel deploy.
+- `apps/dashboard`: only deployable. `apps/database`: CLI tooling, never deployed.
+- Vercel skip-unaffected skips build when commit misses dashboard dep graph. No `ignoreCommand`.
+- Migrations additive-only. Old dashboard must run against new schema during swap window.
 
 ## Services
 
-| Service   | Project / repo              | Identifier                                                             |
-| --------- | --------------------------- | ---------------------------------------------------------------------- |
-| Supabase  | `stockfolios` (hosted)      | `wsbnaafhwhslhhybjmmh`                                                 |
-| Vercel    | `stockfolio-dashboard`      | `prj_DvJOQU0GBuCVxhdBWsBTmMY4TCLU`, team `team_8E6iST2mEQacYKSrdrw5qQql` |
-| GitHub    | `liljamesjohn/stockfolio`   | —                                                                      |
+| Service  | Project                  | ID                                                                      |
+| -------- | ------------------------ | ----------------------------------------------------------------------- |
+| Supabase | `stockfolios` (hosted)   | `wsbnaafhwhslhhybjmmh`                                                  |
+| Vercel   | `stockfolio-dashboard`   | `prj_DvJOQU0GBuCVxhdBWsBTmMY4TCLU`, team `team_8E6iST2mEQacYKSrdrw5qQql` |
+| GitHub   | `liljamesjohn/stockfolio`| —                                                                       |
 
 ## Vercel
 
-The project is imported via Vercel's GitHub integration, which auto-deploys every push to `main` and opens a preview deployment per pull request.
+GitHub integration: auto-deploy on push-to-main, preview per PR.
 
-**Configuration**
+- Framework: Next.js
+- Root Directory: `apps/dashboard`, *Include source files outside Root Directory* ON (app imports `packages/*`)
+- Build / Install / Output: defaults. **No `turbo prune`.**
+- Node: 24.x. `engines` = `>=20.9`.
+- Prod: <https://stockfolio-dashboard.vercel.app>
 
-- Framework Preset: Next.js
-- Root Directory: `apps/dashboard` with *Include source files outside of the Root Directory* enabled (needed because the app imports from `packages/*`)
-- Build / Install / Output: defaults; **do not** add `turbo prune`
-- Node: 24.x (Vercel default; repo `engines` requires `>=20.9`)
-- Production URL: <https://stockfolio-dashboard.vercel.app>
+Env vars (Production, Preview, Development — set in Dashboard):
 
-**Environment variables** (Production, Preview, Development — managed in the Vercel Dashboard):
+- `SUPABASE_URL` = `https://wsbnaafhwhslhhybjmmh.supabase.co`
+- `SUPABASE_PUBLISHABLE_KEY` = `sb_publishable_…`
 
-- `SUPABASE_URL` → `https://wsbnaafhwhslhhybjmmh.supabase.co`
-- `SUPABASE_PUBLISHABLE_KEY` → `sb_publishable_…`
+`SUPABASE_SECRET_KEY` unset. Add + mark **Sensitive** when first server-side admin call lands.
 
-`SUPABASE_SECRET_KEY` is intentionally unset. Add it, marked **Sensitive**, when the first server-side admin call lands.
-
-**Pulling env locally**
+Pull env locally:
 
 ```sh
 cd apps/dashboard
-pnpm dlx vercel link            # once per app
+pnpm dlx vercel link                     # once per app
 pnpm dlx vercel env pull .env.local
 ```
 
-Each app has its own `.vercel/project.json`. `.env*.local` are gitignored.
+Each app has its own `.vercel/project.json`. `.env*.local` gitignored.
 
 ## Supabase
 
-Hosted project `stockfolios` (ref `wsbnaafhwhslhhybjmmh`) lives in the `James Messingham` organization, region `us-east-1`, on the Free plan. Local CLI work is linked via:
+Hosted `stockfolios` in org `James Messingham`, region `us-east-1`, Free plan. Link local CLI:
 
 ```sh
 cd apps/database
 supabase link --project-ref wsbnaafhwhslhhybjmmh
 ```
 
-The DB password is a secret that neither the Supabase MCP nor the CLI can retrieve or reset — it is UI-only. Rotate via *Supabase Dashboard → stockfolios → Settings → Database → Reset database password*, then mirror the new value into the GitHub secret `SUPABASE_DB_PASSWORD`.
+DB password is UI-only — MCP and CLI cannot fetch or reset. Rotate via *Dashboard → stockfolios → Settings → Database → Reset database password*, mirror into GH secret `SUPABASE_DB_PASSWORD`.
 
-## GitHub configuration
+## GitHub
 
 ### Secrets (Actions)
 
-| Name                    | Source                                                           |
-| ----------------------- | ---------------------------------------------------------------- |
-| `SUPABASE_ACCESS_TOKEN` | <https://supabase.com/dashboard/account/tokens>                  |
-| `SUPABASE_DB_PASSWORD`  | Supabase Dashboard → Settings → Database → Reset database password |
-| `SUPABASE_PROJECT_REF`  | `wsbnaafhwhslhhybjmmh`                                            |
-| `TURBO_TOKEN`           | Vercel → Account Settings → Tokens (scope = `james-messingham`)  |
+| Name                    | Source                                                  |
+| ----------------------- | ------------------------------------------------------- |
+| `SUPABASE_ACCESS_TOKEN` | <https://supabase.com/dashboard/account/tokens>         |
+| `SUPABASE_DB_PASSWORD`  | Dashboard → Settings → Database → Reset                 |
+| `SUPABASE_PROJECT_REF`  | `wsbnaafhwhslhhybjmmh`                                  |
+| `TURBO_TOKEN`           | Vercel → Account → Tokens, scope `james-messingham`     |
 
 ### Variables (Actions)
 
@@ -81,85 +77,85 @@ The DB password is a secret that neither the Supabase MCP nor the CLI can retrie
 | ------------ | ------------------ |
 | `TURBO_TEAM` | `james-messingham` |
 
-Variables (not secrets) are used for non-sensitive values so they are visible unmasked in workflow logs.
+Variables = non-sensitive, unmasked in logs.
 
-### Environments
+### Environment `production`
 
-`production` exists as a bare environment. Required reviewers, wait timers, and deployment-branch policies are not attached because GitHub Free on a private repo does not support environment protection rules. The manual `workflow_dispatch` trigger on `Deploy DB migrations` stands in as the compensating approval gate; flip back to automated `push: main` once the plan supports protection rules.
+Bare environment. Free + private blocks required reviewers, wait timer, branch filter. Manual `workflow_dispatch` on *Deploy DB migrations* = compensating gate. Flip to `push: main` once plan unlocks protection rules.
 
 ## Workflows
 
 ### `.github/workflows/ci.yml`
 
-Runs on every pull request and every push to `main`. The jobs — `lint`, `check-types`, `build`, `db-check` — are the required status checks on `main`'s branch-protection rule.
+Runs on PR + push-to-main. Jobs = required checks on `main`: `lint`, `check-types`, `build`, `db-check`.
 
-- The workflow env block exposes `SUPABASE_URL` and `SUPABASE_PUBLISHABLE_KEY` as placeholders. `@t3-oss/env-nextjs` validates on import, so any non-empty string satisfies the build; real Supabase values stay in Vercel.
-- `TURBO_TOKEN` and `TURBO_TEAM` are exposed at the workflow level so every job shares the Vercel-hosted Turbo remote cache. Cache hits are free to use and make reruns noticeably faster.
-- `db-check` starts a local Supabase stack, regenerates types from the schema, and fails the PR if `packages/supabase/src/types/database.ts` drifts from the committed file.
+- Workflow env exposes placeholder `SUPABASE_URL` + `SUPABASE_PUBLISHABLE_KEY`. `@t3-oss/env-nextjs` validates on import → any non-empty string passes. Real values stay in Vercel.
+- `TURBO_TOKEN` + `TURBO_TEAM` at workflow level → all jobs share Vercel Turbo remote cache.
+- `db-check`: starts local Supabase, regenerates types, fails PR if `packages/supabase/src/types/database.ts` drifts.
 
 ### `.github/workflows/deploy-db.yml`
 
-Manual `workflow_dispatch` only. The job links the hosted project with `--password`, runs `supabase db push --dry-run` (SQL is printed to the run log), then applies with `supabase db push`. Concurrency group `db-deploy-prod` prevents two operators from racing.
+Manual `workflow_dispatch` only. Links hosted project with `--password`, runs `supabase db push --dry-run` (SQL → log), then `supabase db push`. Concurrency group `db-deploy-prod` blocks overlap.
 
-Run it from the GitHub Actions tab on `main` whenever a migration has been merged. There is no automation to trigger it for you today — see issue #17 for follow-up on aligning this with Vercel's auto-deploys.
+Run from Actions tab on `main` after migration merges. #17 tracks auto-trigger.
 
 ### Vercel → `main`
 
-Vercel's native Git integration watches `main` and deploys `apps/dashboard` whenever a merge touches its dependency graph. No GitHub Actions path drives production deploys; branch protection already gates `main` behind the CI status checks.
+Git integration watches `main`, deploys `apps/dashboard` when its dep graph changes. No GH Actions deploy path; branch protection gates `main` behind CI.
 
 ## Developer workflow
 
 ### Schema change
 
-1. Cut a feature branch with the `git-branch` skill.
-2. `cd apps/database && supabase migration new <name>`, then write SQL.
-3. `supabase db reset` locally to validate.
-4. `pnpm --filter @repo/database gen-types` to regenerate `packages/supabase/src/types/database.ts`.
-5. Commit migration and types together with the `git-commit` skill.
-6. Open a draft PR with the `git-pull-request` skill. CI's `db-check` job will confirm the committed types still match the schema.
-7. Merge the PR (squash).
-8. From the Actions tab on `main`, run *Deploy DB migrations*. Review the `--dry-run` SQL, then allow the apply to proceed.
-9. Vercel redeploys automatically when the same merge touches dashboard code. If the PR only touched `apps/database`, no Vercel build runs.
+1. `git-branch` → feature branch.
+2. `cd apps/database && supabase migration new <name>`, write SQL.
+3. `supabase db reset` locally.
+4. `pnpm --filter @repo/database gen-types` → regenerates `packages/supabase/src/types/database.ts`.
+5. `git-commit` migration + types together.
+6. `git-pull-request` → draft PR. `db-check` verifies no drift.
+7. Merge (squash).
+8. Actions → *Deploy DB migrations* → review `--dry-run` SQL → apply.
+9. Vercel redeploys if merge touched dashboard. If only `apps/database`, no Vercel build.
 
 ### App change
 
-Ordinary merges to `main` trigger Vercel automatically. Nothing else to do.
+Push-to-main → Vercel deploys.
 
-### Combining app + migration in one PR
+### App + migration in same PR
 
-Avoid it when the app code depends on the new schema — Vercel will deploy the app before you dispatch the migration, and the dashboard will error against the old schema. Split into two PRs:
+Avoid when app depends on new schema. Vercel deploys before dispatch runs → app errors against old schema. Split:
 
-1. Ship the migration PR first. Dispatch *Deploy DB migrations*. Verify with the Supabase MCP (`list_migrations`, `list_tables`).
-2. Ship the app PR that depends on the new schema.
+1. Merge migration PR. Dispatch *Deploy DB migrations*. Verify via Supabase MCP (`list_migrations`, `list_tables`).
+2. Merge dependent app PR.
 
-Issue #17 tracks infrastructure-level fixes for this ordering.
+#17 tracks infra-level fix.
 
-## Environment variable matrix
+## Env var matrix
 
-| Variable                                | Vercel prod | GitHub Actions CI | `.env.local` | Sensitive |
-| --------------------------------------- | ----------- | ----------------- | ------------ | --------- |
-| `SUPABASE_URL`                          | ✅           | placeholder       | ✅            | no        |
-| `SUPABASE_PUBLISHABLE_KEY`              | ✅           | placeholder       | ✅            | no        |
-| `SUPABASE_SECRET_KEY`                   | future      | —                 | future       | **yes**   |
-| `NEXT_PUBLIC_SUPABASE_URL`              | future*     | placeholder       | future       | no        |
-| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`  | future*     | placeholder       | future       | no        |
+| Variable                               | Vercel prod | CI          | `.env.local` | Sensitive |
+| -------------------------------------- | ----------- | ----------- | ------------ | --------- |
+| `SUPABASE_URL`                         | ✅           | placeholder | ✅            | no        |
+| `SUPABASE_PUBLISHABLE_KEY`             | ✅           | placeholder | ✅            | no        |
+| `SUPABASE_SECRET_KEY`                  | future      | —           | future       | **yes**   |
+| `NEXT_PUBLIC_SUPABASE_URL`             | future*     | placeholder | future       | no        |
+| `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` | future*     | placeholder | future       | no        |
 
-\* Required once `@supabase/ssr`'s `createBrowserClient` lands in a Client Component; Next.js inlines `NEXT_PUBLIC_*` at build time and they must exist in Vercel's Production scope.
+\* Required when `@supabase/ssr` `createBrowserClient` lands in Client Component. Next.js inlines `NEXT_PUBLIC_*` at build time, must exist in Vercel prod.
 
-`turbo.json`'s `build.env` and `dev.env` must list every variable the app reads, or the Turbo cache key will not invalidate when values change. Keep both lists in sync with the Vercel env panel.
+`turbo.json` `build.env` + `dev.env` must list every var the app reads, else cache key won't invalidate. Keep synced with Vercel env.
 
-## Rollback and safeguards
+## Rollback + safeguards
 
-- `supabase db push --dry-run` runs before every apply — the full SQL is captured in the workflow log.
-- Migrations are additive-only. For destructive changes, split across PRs: expand → migrate → contract.
-- Committed migration files are immutable. Forward-fix with a new migration; never edit or delete a historical file.
-- Take a Supabase backup (Dashboard → Database → Backups) before any destructive change.
-- Pull request template includes a SQL-review checklist that reviewers must tick.
-- Vercel rollback: Dashboard → Deployments → Promote a prior deployment. Independent of the database.
+- `supabase db push --dry-run` before every apply. SQL in workflow log.
+- Additive-only migrations. Destructive changes: expand → migrate → contract, across PRs.
+- Committed migrations immutable. Forward-fix only.
+- Supabase backup (Dashboard → Database → Backups) before destructive change.
+- PR template includes SQL-review checklist.
+- Vercel rollback: Dashboard → Deployments → Promote prior. Independent of DB.
 
-## Known limitations and future work
+## Limitations + future work
 
-- **Staging**. Two options when ready: a second Supabase project + Vercel preview env, or Supabase Branching + Vercel previews. Branching is the lower-friction path once we outgrow prod-only.
-- **Strict CI-green-before-deploy coupling**. Branch protection blocks merges to `main` until CI passes, which implicitly gates post-merge Vercel deploys. If that assumption ever breaks, switch to a GH-Actions-driven `vercel deploy --prod` with explicit `needs:` chaining.
-- **Database branching per PR**, point-in-time recovery, and read replicas are all deferred.
-- **Open tracking issues**: #15 (first end-to-end bootstrap migration), #17 (ordering between Vercel deploy and Supabase migration).
+- **Staging**: deferred. Options = second Supabase project + Vercel preview env, OR Supabase Branching + Vercel previews. Branching = lower friction.
+- **Strict CI-green-before-deploy coupling**: branch protection implicitly gates Vercel via merge requirement. If broken, switch to GH Actions `vercel deploy --prod` + `needs:` chain.
+- **DB branching per PR, PITR, read replicas**: deferred.
+- **Open issues**: #15 (first bootstrap migration), #17 (Vercel ↔ Supabase deploy ordering).
