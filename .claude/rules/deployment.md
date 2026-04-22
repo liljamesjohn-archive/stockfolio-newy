@@ -19,21 +19,31 @@ main (squash)     →  deploy-db.yml: supabase db push (manual-approval gate)
 | Service  | Project                | ID / ref                        |
 | -------- | ---------------------- | ------------------------------- |
 | Supabase | `stockfolios` (hosted) | `wsbnaafhwhslhhybjmmh`          |
-| Vercel   | `stockfolio` (to create) | team `james-messingham` (`team_8E6iST2mEQacYKSrdrw5qQql`) |
+| Vercel   | `stockfolio-dashboard` | `prj_DvJOQU0GBuCVxhdBWsBTmMY4TCLU` · team `james-messingham` (`team_8E6iST2mEQacYKSrdrw5qQql`) · `https://stockfolio-dashboard.vercel.app` |
 | GitHub   | `liljamesjohn/stockfolio` | —                            |
 
-## Vercel project setup (one-time)
+## Vercel project (`stockfolio-dashboard`)
 
-1. Vercel Dashboard → Add New → Project → Import `liljamesjohn/stockfolio`.
-2. **Framework Preset**: Next.js.
-3. **Root Directory**: `apps/dashboard`. Enable *Include source files outside of the Root Directory in the Build Step*.
-4. **Build / Install / Output**: leave default. No `turbo prune`.
-5. **Node**: 20.x.
-6. **Environment Variables** (all three scopes: Production, Preview, Development):
-   - `SUPABASE_URL` = `https://wsbnaafhwhslhhybjmmh.supabase.co`
-   - `SUPABASE_PUBLISHABLE_KEY` = `sb_publishable_6YgVtQv1Ba-zt7Bo3T4k-A_s1ch0wy8`
-7. Do **not** set `SUPABASE_SECRET_KEY` yet. Add when first server-side admin call lands; mark as **Sensitive**.
-8. Deploy. Confirm production URL.
+Imported via Dashboard on 2026-04-22. Git integration watches `main` and auto-deploys. First production deploy (`dpl_CGzJp5HLWshWraj1CFsxxPh6gtzP`) went green from the merge of #14.
+
+Current settings:
+
+- **Framework Preset**: Next.js
+- **Root Directory**: `apps/dashboard` with *Include source files outside of the Root Directory* enabled
+- **Build / Install / Output**: defaults (no `turbo prune`)
+- **Node**: 24.x (Vercel default; repo `engines` requires `>=20.9`)
+- **Environment Variables** (Production / Preview / Development):
+  - `SUPABASE_URL` = `https://wsbnaafhwhslhhybjmmh.supabase.co`
+  - `SUPABASE_PUBLISHABLE_KEY` = `sb_publishable_6YgVtQv1Ba-zt7Bo3T4k-A_s1ch0wy8`
+- `SUPABASE_SECRET_KEY` not set. Add when first server-side admin call lands; mark as **Sensitive**.
+
+Pull env locally:
+
+```sh
+cd apps/dashboard
+pnpm dlx vercel link      # once
+pnpm dlx vercel env pull .env.local
+```
 
 ## Supabase project setup (hosted `stockfolios`)
 
@@ -185,19 +195,20 @@ Each app gets its own `.vercel/project.json`. `.env*.local` are gitignored.
 
 One-time setup — run in order.
 
-- [ ] Import `liljamesjohn/stockfolio` into Vercel (team `james-messingham`), configure Root Directory + env vars per §Vercel project setup.
-- [ ] `cd apps/database && supabase link --project-ref wsbnaafhwhslhhybjmmh`.
-- [ ] Create Vercel scoped access token → store as GitHub secret `TURBO_TOKEN`.
-- [ ] Create Supabase personal access token → GitHub secret `SUPABASE_ACCESS_TOKEN`.
-- [ ] Reset Supabase DB password → GitHub secret `SUPABASE_DB_PASSWORD`.
+- [x] Import `liljamesjohn/stockfolio` into Vercel (project `stockfolio-dashboard`, `prj_DvJOQU0GBuCVxhdBWsBTmMY4TCLU`).
+- [x] `cd apps/database && supabase link --project-ref wsbnaafhwhslhhybjmmh`.
+- [x] Create Vercel scoped access token → GitHub secret `TURBO_TOKEN`.
+- [x] Create Supabase personal access token → GitHub secret `SUPABASE_ACCESS_TOKEN`.
+- [x] Reset Supabase DB password → GitHub secret `SUPABASE_DB_PASSWORD`.
 - [x] Create GitHub environment `production` (bare — protection rules blocked on Free+private plan).
+- [x] Commit `.github/workflows/deploy-db.yml`.
+- [x] Update `.github/pull_request_template.md` with "Reviewed migration SQL" checkbox.
+- [x] Smoke test: trigger *Deploy DB migrations* manually against zero migrations → link + push green.
 - [x] Set GitHub secret `SUPABASE_PROJECT_REF` = `wsbnaafhwhslhhybjmmh`.
 - [x] Set GitHub variable `TURBO_TEAM` = `james-messingham`.
 - [ ] Set GitHub secret `SUPABASE_ACCESS_TOKEN` (user-supplied PAT).
 - [ ] Set GitHub secret `SUPABASE_DB_PASSWORD` (user-supplied, from dashboard reset).
-- [ ] Set GitHub secret `TURBO_TOKEN` (user-supplied, after Vercel project import).
-- [ ] Add `env: { TURBO_TOKEN, TURBO_TEAM }` block to every job in `.github/workflows/ci.yml`.
+- [x] Set GitHub secret `TURBO_TOKEN` (user-supplied, after Vercel project import).
+- [x] Add `env: { TURBO_TOKEN, TURBO_TEAM }` block to `.github/workflows/ci.yml` (workflow level).
 - [ ] Add `db-check` job to `.github/workflows/ci.yml`.
-- [ ] Commit `.github/workflows/deploy-db.yml`.
-- [ ] Update `.github/pull_request_template.md` with "Reviewed migration SQL" checkbox.
-- [ ] First deploy: create a trivial migration, merge, approve gate, confirm `supabase db push` applied + Vercel build green.
+- [ ] First real migration: see issue #15 — land a bootstrap schema change and verify the full pipeline end-to-end.
