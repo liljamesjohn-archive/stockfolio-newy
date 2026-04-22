@@ -206,9 +206,7 @@ One-time setup — run in order.
 - [x] Smoke test: trigger *Deploy DB migrations* manually against zero migrations → link + push green.
 - [x] Set GitHub secret `SUPABASE_PROJECT_REF` = `wsbnaafhwhslhhybjmmh`.
 - [x] Set GitHub variable `TURBO_TEAM` = `james-messingham`.
-- [ ] Set GitHub secret `SUPABASE_ACCESS_TOKEN` (user-supplied PAT).
-- [ ] Set GitHub secret `SUPABASE_DB_PASSWORD` (user-supplied, from dashboard reset).
-- [x] Set GitHub secret `TURBO_TOKEN` (user-supplied, after Vercel project import).
 - [x] Add `env: { TURBO_TOKEN, TURBO_TEAM }` block to `.github/workflows/ci.yml` (workflow level).
-- [ ] Add `db-check` job to `.github/workflows/ci.yml`.
+- [x] Add `db-check` job to `.github/workflows/ci.yml`.
 - [ ] First real migration: see issue #15 — land a bootstrap schema change and verify the full pipeline end-to-end.
+- [ ] Prod deploy ordering: issue #17 tracks the Vercel-vs-Supabase race condition.
