@@ -10,6 +10,7 @@
     "clean": "git clean -xdf .next .turbo node_modules"
   },
   "dependencies": {
+    "@repo/design-system": "workspace:*",
     "@repo/supabase": "workspace:*",
     "@t3-oss/env-nextjs": "catalog:",
     "next": "catalog:",
@@ -19,12 +20,12 @@
   },
   "devDependencies": {
     "@repo/typescript-config": "workspace:*",
-    "@tailwindcss/postcss": "^4",
+    "@tailwindcss/postcss": "catalog:",
     "@types/node": "catalog:",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "babel-plugin-react-compiler": "1.0.0",
-    "tailwindcss": "^4",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:"
   }
 }
