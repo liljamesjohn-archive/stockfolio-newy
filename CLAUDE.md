@@ -26,11 +26,6 @@ These files are imported into context on every session. Follow them at all times
 
 The four `.claude/rules/*` entries above are not auto-loaded — read them on demand when the situation applies.
 
-## Supporting docs
-
-- [`docs/git-workflow-proposal.md`](./docs/git-workflow-proposal.md) — why GitHub Flow was chosen.
-- [`docs/git-workflow-implementation.md`](./docs/git-workflow-implementation.md) — phased rollout plan for the workflow.
-
 ## Skills for git operations
 
 Prefer these over running raw `git`/`gh` commands:
