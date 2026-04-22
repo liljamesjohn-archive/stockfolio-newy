@@ -23,6 +23,6 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.93.0
-      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF"
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
       - run: supabase db push --dry-run
       - run: supabase db push

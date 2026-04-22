@@ -58,7 +58,7 @@ Settings → Secrets and variables → Actions.
 | ------------------------ | ---------------------------------------------------------------- |
 | `SUPABASE_ACCESS_TOKEN`  | https://supabase.com/dashboard/account/tokens                    |
 | `SUPABASE_DB_PASSWORD`   | Supabase → Project Settings → Database → Reset database password |
-| `SUPABASE_PROJECT_REF`   | `esakeyjmjhayzuqbbxim`                                            |
+| `SUPABASE_PROJECT_REF`   | `wsbnaafhwhslhhybjmmh`                                            |
 | `TURBO_TOKEN`            | Vercel → Account Settings → Tokens (scope = `james-messingham`) |
 
 **Variables** (Repository variables — _not_ secrets, so they are not masked in logs):
@@ -116,7 +116,7 @@ jobs:
       - uses: supabase/setup-cli@v1
         with:
           version: 2.93.0
-      - run: supabase link --project-ref $SUPABASE_PROJECT_REF
+      - run: supabase link --project-ref "$SUPABASE_PROJECT_REF" --password "$SUPABASE_DB_PASSWORD"
       - run: supabase db push --dry-run
       - run: supabase db push
 ```
