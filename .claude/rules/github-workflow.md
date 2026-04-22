@@ -47,41 +47,43 @@ Do not improvise these steps manually. Invoke the skills; they encode the conven
 
 Three layers enforce the rules above; each catches what the next cannot.
 
-| Layer | Mechanism | Enforces |
-|-------|-----------|----------|
-| **Server-side** | GitHub branch protection on `main` | PR required, linear history, required status checks (`lint`, `check-types`, `build` with `strict: true`), force-push blocked, deletion blocked, admin enforcement on |
-| **Client-side** | `lefthook.yml` (commit-msg / pre-commit / pre-push) + commitlint | Commit message format, pre-commit `ultracite fix` + `ultracite check`, pre-push branch-name regex + `check-types` + `build` |
-| **Agent-facing** | `.claude/hooks/block-dangerous-git.sh` (PreToolUse) + these rule files | Blocks push-to-main, `--no-verify`, force push, hard reset, blind staging, bad branch names; warns on branching from non-main |
+| Layer           | Mechanism                                        | Enforces                                                                   |
+| --------------- | ------------------------------------------------ | -------------------------------------------------------------------------- |
+| **Server-side** | GitHub branch protection on `main`               | PR required, linear history, required status checks, no force-push/delete  |
+| **Client-side** | `lefthook.yml` + commitlint                      | Commit format, pre-commit `ultracite fix`/`check`, pre-push branch + build |
+| **Agent-facing**| `.claude/hooks/block-dangerous-git.sh` + rules   | Blocks push-to-main, `--no-verify`, force push, hard reset, bad branches   |
+
+
 
 ## Resolved decisions
 
 Single source of truth for the workflow's configuration.
 
-| Setting | Value |
-|---------|-------|
-| Default branch | `main` |
-| Merge strategy | Squash only |
-| Branch auto-delete on merge | enabled |
-| Linear history on `main` | enforced |
-| Required approvals on `main` | 0 (solo; re-evaluate at second contributor) |
-| Required status checks | `lint`, `check-types`, `build` with `strict: true` |
-| Admin enforcement | on |
-| Force push / deletion of `main` | blocked |
-| Commit-message convention | Conventional Commits v1.0.0, enforced by commitlint |
-| Allowed commit types | `feat, fix, chore, docs, refactor, test, perf, ci, build` |
-| Subject length cap | 72 characters including `type(scope):` prefix |
-| Branch naming regex | `^(feat\|fix\|chore\|docs\|refactor\|test\|perf\|ci\|build)/[a-z0-9][a-z0-9-]{1,39}$` |
-| PR target | `main` only |
-| PR draft policy | Open draft on first push; promote to ready only when CI is green and user approves |
-| PR template path | `.github/pull_request_template.md` |
-| Code owners file path | `.github/CODEOWNERS` (catch-all `* @liljamesjohn`) |
-| Dependency updates | Dependabot weekly, npm + github-actions, minor+patch grouped (`.github/dependabot.yml`) |
-| Secret scanning / push protection | deferred — requires GitHub Advanced Security on private repos |
+| Setting                           | Value                                                                  |
+| --------------------------------- | ---------------------------------------------------------------------- |
+| Default branch                    | `main`                                                                 |
+| Merge strategy                    | Squash only                                                            |
+| Branch auto-delete on merge       | enabled                                                                |
+| Linear history on `main`          | enforced                                                               |
+| Required approvals on `main`      | 0 (solo; re-evaluate at second contributor)                            |
+| Required status checks            | `lint`, `check-types`, `build` with `strict: true`                     |
+| Admin enforcement                 | on                                                                     |
+| Force push / deletion of `main`   | blocked                                                                |
+| Commit-message convention         | Conventional Commits v1.0.0, enforced by commitlint                    |
+| Allowed commit types              | `feat, fix, chore, docs, refactor, test, perf, ci, build`              |
+| Subject length cap                | 72 chars including `type(scope):` prefix                               |
+| Branch naming regex               | see Hard rules above                                                   |
+| PR target                         | `main` only                                                            |
+| PR draft policy                   | Draft on first push; ready only when CI green and user approves        |
+| PR template path                  | `.github/pull_request_template.md`                                     |
+| Code owners file path             | `.github/CODEOWNERS` (catch-all `* @liljamesjohn`)                     |
+| Dependency updates                | Dependabot weekly, npm + actions, minor+patch grouped                  |
+| Secret scanning / push protection | deferred — requires GitHub Advanced Security on private repos          |
 
 ## Quick decision table
 
-| You want to…                              | Invoke    |
-| ----------------------------------------- | --------- |
-| Start a new task / bug fix / chore        | `git-branch` |
-| Checkpoint or wrap up working-tree edits  | `git-commit` |
-| Request review on the branch              | `git-pr`  |
+| You want to…                        | Use                 |
+| ----------------------------------- | ------------------- |
+| Start a new task, bug fix, or chore | `git-branch`        |
+| Commit or checkpoint your work      | `git-commit`        |
+| Open a draft PR for review          | `git-pull-request`  |

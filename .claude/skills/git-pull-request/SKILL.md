@@ -1,5 +1,5 @@
 ---
-name: git-pr
+name: git-pull-request
 description: >
   Push the current feature branch and open a draft pull request against `main`, using
   Conventional Commits for the title and a structured body. Use whenever the user asks

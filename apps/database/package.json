@@ -6,7 +6,8 @@
     "dev": "supabase start",
     "diff": "supabase db diff -f $(date +%s) --schema private,public,auth,storage",
     "migrate": "supabase stop && pnpm run diff && supabase start && supabase migration up && pnpm run gen-types",
-    "gen-types": "supabase gen types typescript --local --schema public,auth,storage > ../../packages/supabase/src/types/database.ts"
+    "gen-types": "supabase gen types typescript --local --schema public,auth,storage > ../../packages/supabase/src/types/database.ts",
+    "clean": "git clean -xdf .turbo node_modules"
   },
   "dependencies": {
     "supabase": "^2.93.0"
