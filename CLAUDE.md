@@ -14,4 +14,4 @@ Each skill encodes the conventions from `github-workflow.md`. Invoke by name ins
 
 ## Deployment
 
-See `.claude/rules/deployment.md` for the production deployment model (Supabase migrations via manual `workflow_dispatch`, Vercel Git integration for the dashboard, env var matrix, rollback procedures).
+See `docs/deployment.md` for the production deployment model (Supabase migrations via manual `workflow_dispatch`, Vercel Git integration for the dashboard, env var matrix, rollback procedures).
