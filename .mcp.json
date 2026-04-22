@@ -14,6 +14,22 @@
     "ultracite": {
       "command": "npx",
       "args": ["-y", "mcp-remote", "https://docs.ultracite.ai/mcp"]
+    },
+    "supabase-local": {
+      "type": "http",
+      "url": "http://localhost:54321/mcp"
+    },
+    "supabase-remote": {
+      "type": "http",
+      "url": "https://mcp.supabase.com/mcp"
+    },
+    "next-devtools": {
+      "command": "npx",
+      "args": ["-y", "next-devtools-mcp@latest"]
+    },
+    "vercel": {
+      "type": "http",
+      "url": "https://mcp.vercel.sh"
     }
   }
 }
