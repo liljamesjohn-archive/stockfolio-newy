@@ -12,7 +12,7 @@ One verb family across product. No synonyms, no mixing.
 | --------------- | ---------------------------- | --------------------------------- |
 | Enter product   | **Continue with email**      | Sign in, Log in, Login, Submit    |
 | Confirm identity| **Verify** / Verify email    | Confirm, Activate, Authorize      |
-| Exit session    | **Sign out**                 | Log out, Logout, Exit             |
+| Exit session    | **Sign out** _(not shipped)_ | Log out, Logout, Exit             |
 
 Rules:
 
@@ -25,10 +25,9 @@ Rules:
 
 Route group `(auth)` keeps auth pages out of the app shell layout; URLs stay warm.
 
-| URL           | File                                            | Purpose                                  |
-| ------------- | ----------------------------------------------- | ---------------------------------------- |
-| `/continue`   | `apps/dashboard/app/(auth)/continue/page.tsx`   | Email entry + inline confirmation state  |
-| `/signed-out` | `apps/dashboard/app/(auth)/signed-out/page.tsx` | Landing after sign-out                   |
+| URL         | File                                                | Purpose                                 |
+| ----------- | --------------------------------------------------- | --------------------------------------- |
+| `/continue` | `apps/dashboard/src/app/(auth)/continue/page.tsx`   | Email entry + inline OTP verify state   |
 
 One door. No `/signin`, `/signup`, `/login`, `/reset-password`, `/verify`.
 
@@ -38,21 +37,19 @@ One door. No `/signin`, `/signup`, `/login`, `/reset-password`, `/verify`.
 
 ```
 /continue → enter email
-         → Supabase sends sign-in email (OTP code + magic link)
+         → continueWithEmail action → supabase.auth.signInWithOtp({ email })
          → /continue swaps to OTP entry ("Enter your code")
-         → code accepted OR magic link clicked → /dashboard
-         → if first sign-in → /onboarding → /dashboard
+         → enter 6-digit code → verifyCode action → supabase.auth.verifyOtp
+         → redirect("/")
 ```
 
-`signInWithOtp({ shouldCreateUser: true })` creates account for unknown email, signs in for known email. Branch on `user.created_at` to route first-timers through onboarding.
+`signInWithOtp` defaults `shouldCreateUser: true`, so it creates an account for unknown email and signs in a known email without branching in app code.
 
-OTP entry renders today as a static placeholder (visual only, submit disabled). `verifyOtp` wiring and the magic-link callback route are follow-ups tracked in #19.
+Magic-link callback route and first-sign-in onboarding split are follow-ups — not yet implemented.
 
 ### Sign out
 
-```
-Avatar menu → Sign out → /signed-out (toast: "You've signed out")
-```
+Not yet implemented. When it lands: avatar menu → server action → redirect to a `/signed-out` landing with confirmation toast. Terminology is already reserved above to keep copy consistent when the flow ships.
 
 ## Copy cascade
 
@@ -72,11 +69,9 @@ Canonical across all auth surfaces. Deviation requires updating this table.
 | `/continue` code heading         | **Enter your code**                                      |
 | `/continue` code sub             | We sent a 6-digit code to `{email}`.                     |
 | `/continue` code primary CTA     | **Continue**                                             |
+| `/continue` code submitting CTA  | **Verifying…**                                           |
 | `/continue` code secondary CTA   | **Use a different email**                                |
-| Avatar menu item                 | **Sign out**                                             |
-| `/signed-out` toast              | You've signed out.                                       |
-| Verification email subject       | Your Stockfolio sign-in code                             |
-| Verification email CTA button    | **Continue to Stockfolio**                               |
+| `/continue` code error           | That code didn't work. Try again or request a new one.   |
 
 ## Decisions
 
@@ -98,7 +93,7 @@ Every auth mutation runs through `next-safe-action`. The action surface is split
 
 - **`safe-action.ts`** — exports `actionClient`, the shared `createSafeActionClient` instance. Actions opt into user-facing error copy by throwing `SafeActionError("…")`; the shared `handleServerError` forwards `SafeActionError.message` to the client and collapses every other thrown error to next-safe-action's `DEFAULT_SERVER_ERROR_MESSAGE`. The field-leak rule in [Terminology](#terminology) applies to system errors too — never throw a `SafeActionError` whose copy reveals which input was wrong.
 - **`schema.ts`** — central zod schemas, imported by both the client (as the RHF resolver argument) and the server (as `inputSchema`).
-- **`<name>.ts`** — one file per action (e.g. `continue.ts`). Decorate with `.metadata({ name: "<area>.<verb>" })` for log correlation, `.inputSchema(<schema from schema.ts>)`, then the handler.
+- **`<name>.ts`** — one file per action (e.g. `continue.ts`, `verify-code.ts`). Decorate with `.metadata({ name: "<area>.<verb>" })` for log correlation, `.inputSchema(<schema from schema.ts>)`, then the handler.
 
 Pages bind to the action through `useHookFormAction(action, standardSchemaResolver(schema))` from `@next-safe-action/adapter-react-hook-form` — validation errors map back into `react-hook-form` `FieldErrors` automatically. The standard-schema resolver (not `zodResolver`) is required because the pinned `@hookform/resolvers` ↔ `zod 4.3` typed-version guard rejects `zodResolver` directly.
 
