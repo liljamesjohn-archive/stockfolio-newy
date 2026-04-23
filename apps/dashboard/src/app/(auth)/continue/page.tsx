@@ -1,5 +1,6 @@
 "use client";
 import { standardSchemaResolver } from "@hookform/resolvers/standard-schema";
+import { useHookFormAction } from "@next-safe-action/adapter-react-hook-form/hooks";
 import { Button } from "@repo/design-system/button";
 import {
   Field,
@@ -9,26 +10,41 @@ import {
   FieldLabel,
 } from "@repo/design-system/field";
 import { Input } from "@repo/design-system/input";
-import { Controller, useForm } from "react-hook-form";
-import { z } from "zod";
+import { Controller } from "react-hook-form";
+import { continueWithEmail } from "@/actions/continue";
+import { continueSchema } from "@/actions/schema";
 import { MaxWidthWrapper } from "@/components/max-width-wrapper";
 
-const continueSchema = z.object({
-  email: z.email({ message: "Enter a valid email address." }),
-});
-
-type ContinueValues = z.infer<typeof continueSchema>;
-
 export default function ContinuePage() {
-  const form = useForm<ContinueValues>({
-    resolver: standardSchemaResolver(continueSchema),
-    defaultValues: { email: "" },
-    mode: "onBlur",
-  });
+  const { form, action, handleSubmitWithAction } = useHookFormAction(
+    continueWithEmail,
+    standardSchemaResolver(continueSchema),
+    {
+      formProps: {
+        defaultValues: { email: "" },
+        mode: "onBlur",
+      },
+    }
+  );
 
-  const onSubmit = (values: ContinueValues) => {
-    console.log("continue:", values);
-  };
+  if (action.hasSucceeded) {
+    const sentTo = action.result.data?.email;
+    return (
+      <main className="flex flex-1 flex-col items-center justify-center">
+        <MaxWidthWrapper className="max-w-md">
+          <header className="flex flex-col gap-2 text-center">
+            <h1 className="text-balance font-semibold text-2xl tracking-tight">
+              Check your inbox
+            </h1>
+            <p className="text-pretty text-muted-foreground text-sm">
+              We sent a sign-in email to{" "}
+              <span className="font-medium text-foreground">{sentTo}</span>.
+            </p>
+          </header>
+        </MaxWidthWrapper>
+      </main>
+    );
+  }
 
   return (
     <main className="flex flex-1 flex-col items-center justify-center">
@@ -46,7 +62,7 @@ export default function ContinuePage() {
           <form
             className="flex flex-col gap-6"
             noValidate
-            onSubmit={form.handleSubmit(onSubmit)}
+            onSubmit={handleSubmitWithAction}
           >
             <FieldGroup>
               <Controller
@@ -75,12 +91,18 @@ export default function ContinuePage() {
 
             <Button
               className="w-full"
-              disabled={form.formState.isSubmitting}
+              disabled={action.isPending}
               size="lg"
               type="submit"
             >
-              Continue with email
+              {action.isPending ? "Sending…" : "Continue with email"}
             </Button>
+
+            {action.result.serverError ? (
+              <p className="text-center text-destructive text-sm" role="alert">
+                {action.result.serverError}
+              </p>
+            ) : null}
 
             <FieldDescription className="text-center text-xs">
               We&apos;ll never share your email.
