@@ -9,10 +9,7 @@ export const continueWithEmail = actionClient
   .inputSchema(continueSchema)
   .action(async ({ parsedInput: { email } }) => {
     const supabase = await createClient();
-    const { error } = await supabase.auth.signInWithOtp({
-      email,
-      options: { shouldCreateUser: true },
-    });
+    const { error } = await supabase.auth.signInWithOtp({ email });
 
     if (error) {
       if (
