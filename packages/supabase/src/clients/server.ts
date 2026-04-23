@@ -5,10 +5,11 @@ import type { Database } from "../types";
 
 export async function createClient() {
   const cookieStore = await cookies();
+  const env = keys();
 
   return createServerClient<Database>(
-    keys().SUPABASE_URL,
-    keys().SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll() {

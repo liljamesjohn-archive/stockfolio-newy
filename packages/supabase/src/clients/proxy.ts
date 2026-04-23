@@ -10,9 +10,10 @@ export async function updateSession(request: NextRequest) {
 
   // With Fluid compute, don't put this client in a global environment
   // variable. Always create a new one on each request.
+  const env = keys();
   const supabase = createServerClient<Database>(
-    keys().SUPABASE_URL,
-    keys().SUPABASE_PUBLISHABLE_KEY,
+    env.SUPABASE_URL,
+    env.SUPABASE_PUBLISHABLE_KEY,
     {
       cookies: {
         getAll() {

@@ -55,11 +55,13 @@ before acting.
 
 | Reference | Use when you're deciding… |
 |-----------|---------------------------|
+| [`references/naming.md`](references/naming.md) | Whether a name clearly communicates intent, truth condition, and domain meaning. Also: whether a name is too generic, too terse, inconsistent with local vocabulary, or speculative about future behavior. |
+| [`references/kiss.md`](references/kiss.md) | Whether a direct solution is clearer than a flexible one. Also: whether DRY is hurting readability, whether a layer or abstraction adds more mental overhead than value, and whether local duplication is the simpler choice. |
 | [`references/dry.md`](references/dry.md) | Whether similar-looking code is **knowledge** duplication worth extracting, or **incidental** duplication that should stay separate. Also: whether to widen an existing abstraction, inline a wrong one, or generate from a schema. |
 | [`references/yagni.md`](references/yagni.md) | Whether to add a feature / flag / knob / interface / layer / branch / optimization that has **no concrete caller today**. Also: when YAGNI must yield (public APIs, persisted schemas, security, observability, i18n, a11y). |
 
 More references will be added over time. When in doubt about scope,
-read both.
+read all relevant references.
 
 ## How to use the references
 
@@ -68,8 +70,9 @@ read both.
    considering merging them."*
 2. **Load the relevant reference(s).** Read the whole file — these are
    written to be dense and short.
-3. **Run the checklist** at the bottom of the reference. Each "no" is a
-   stop sign unless written-down justification overrides it.
+3. **Run the decision gates** in the reference — checklist or
+   heuristics. Each "no" is a stop sign unless written-down
+   justification overrides it.
 4. **Act.** Add, delete, extract, inline, or restructure.
 5. **In the PR description / commit body**, state which rule applied
    and why — especially when the decision was non-obvious or when YAGNI
