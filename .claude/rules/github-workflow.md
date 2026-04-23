@@ -22,7 +22,7 @@ Every unit of work flows through these skills, in order:
 
 1. **`git-branch`** — cut a new branch from up-to-date `main`. Invoke at the start of any task, before editing.
 2. **`git-commit`** — turn working-tree changes into atomic Conventional Commits. Invoke whenever a logical chunk is complete.
-3. **`git-pr`** — push the branch and open a **draft** pull request against `main`. Invoke when commits are ready for review.
+3. **`git-pull-request`** — push the branch and open a **draft** pull request against `main`. Invoke when commits are ready for review.
 
 Do not improvise these steps manually. Invoke the skills; they encode the conventions.
 
