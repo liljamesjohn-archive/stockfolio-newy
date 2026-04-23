@@ -27,7 +27,12 @@ export function ContinueForm() {
   );
 
   if (action.hasSucceeded) {
-    return <VerifyCodeForm email={action.result.data.email} />;
+    return (
+      <VerifyCodeForm
+        email={action.result.data.email}
+        onBack={() => action.reset()}
+      />
+    );
   }
 
   return (

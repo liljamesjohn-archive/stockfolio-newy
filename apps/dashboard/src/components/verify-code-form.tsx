@@ -13,9 +13,10 @@ import { verifyCode } from "@/actions/verify-code";
 
 interface VerifyCodeFormProps {
   email: string;
+  onBack: () => void;
 }
 
-export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
+export function VerifyCodeForm({ email, onBack }: VerifyCodeFormProps) {
   const { form, action, handleSubmitWithAction } = useHookFormAction(
     verifyCode,
     standardSchemaResolver(verifyCodeSchema),
@@ -48,7 +49,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
           control={form.control}
           name="token"
           render={({ field }) => (
-            <InputOTP maxLength={6} {...field}>
+            <InputOTP autoFocus maxLength={6} {...field}>
               <InputOTPGroup className="gap-3">
                 {Array.from({ length: 6 }, (_, index) => (
                   <InputOTPSlot
@@ -70,6 +71,17 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
           type="submit"
         >
           {action.isPending ? "Verifying…" : "Continue"}
+        </Button>
+
+        <Button
+          className="w-full"
+          disabled={action.isPending}
+          onClick={onBack}
+          size="lg"
+          type="button"
+          variant="ghost"
+        >
+          Use a different email
         </Button>
 
         {action.result.serverError ? (

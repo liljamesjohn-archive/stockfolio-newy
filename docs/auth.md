@@ -72,6 +72,7 @@ Canonical across all auth surfaces. Deviation requires updating this table.
 | `/continue` code heading         | **Enter your code**                                      |
 | `/continue` code sub             | We sent a 6-digit code to `{email}`.                     |
 | `/continue` code primary CTA     | **Continue**                                             |
+| `/continue` code secondary CTA   | **Use a different email**                                |
 | Avatar menu item                 | **Sign out**                                             |
 | `/signed-out` toast              | You've signed out.                                       |
 | Verification email subject       | Your Stockfolio sign-in code                             |
