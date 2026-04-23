@@ -49,7 +49,12 @@ export function VerifyCodeForm({ email, onBack }: VerifyCodeFormProps) {
           control={form.control}
           name="token"
           render={({ field }) => (
-            <InputOTP autoFocus maxLength={6} {...field}>
+            <InputOTP
+              aria-label="Verification code"
+              autoFocus
+              maxLength={6}
+              {...field}
+            >
               <InputOTPGroup className="gap-3">
                 {Array.from({ length: 6 }, (_, index) => (
                   <InputOTPSlot
@@ -63,6 +68,12 @@ export function VerifyCodeForm({ email, onBack }: VerifyCodeFormProps) {
             </InputOTP>
           )}
         />
+
+        {action.result.serverError ? (
+          <p className="text-center text-destructive text-sm" role="alert">
+            {action.result.serverError}
+          </p>
+        ) : null}
 
         <Button
           className="w-full"
@@ -83,12 +94,6 @@ export function VerifyCodeForm({ email, onBack }: VerifyCodeFormProps) {
         >
           Use a different email
         </Button>
-
-        {action.result.serverError ? (
-          <p className="text-center text-destructive text-sm" role="alert">
-            {action.result.serverError}
-          </p>
-        ) : null}
       </form>
     </div>
   );
