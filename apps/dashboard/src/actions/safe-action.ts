@@ -17,8 +17,8 @@ export const actionClient = createSafeActionClient({
       name: z.string(),
     });
   },
-  handleServerError(error) {
-    console.error("[safe-action]", error);
+  handleServerError(error, { metadata }) {
+    console.error("[safe-action]", metadata.name, error);
 
     if (error instanceof SafeActionError) {
       return error.message;
