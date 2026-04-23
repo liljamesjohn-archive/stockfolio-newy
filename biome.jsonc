@@ -11,7 +11,8 @@
       "!packages/supabase/src/types/database.ts",
       "!packages/design-system/src/components/ui/**/*.tsx",
       "!packages/design-system/src/hooks",
-      "!packages/design-system/src/utils"
+      "!packages/design-system/src/utils",
+      "!.opencode/plugins/**/*.ts"
     ]
   }
 }
