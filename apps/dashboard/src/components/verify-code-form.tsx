@@ -7,7 +7,7 @@ import {
   InputOTPGroup,
   InputOTPSlot,
 } from "@repo/design-system/input-otp";
-import { Controller, useWatch } from "react-hook-form";
+import { Controller } from "react-hook-form";
 import { verifyCodeSchema } from "@/actions/schema";
 import { verifyCode } from "@/actions/verify-code";
 
@@ -22,11 +22,10 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
     {
       formProps: {
         defaultValues: { email, token: "" },
+        mode: "onChange",
       },
     }
   );
-
-  const token = useWatch({ control: form.control, name: "token" });
 
   return (
     <div className="flex flex-col gap-10">
@@ -51,30 +50,14 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
           render={({ field }) => (
             <InputOTP maxLength={6} {...field}>
               <InputOTPGroup className="gap-3">
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={0}
-                />
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={1}
-                />
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={2}
-                />
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={3}
-                />
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={4}
-                />
-                <InputOTPSlot
-                  className="size-12 rounded-md border-l"
-                  index={5}
-                />
+                {Array.from({ length: 6 }, (_, index) => (
+                  <InputOTPSlot
+                    className="size-12 rounded-md border-l"
+                    index={index}
+                    // biome-ignore lint/suspicious/noArrayIndexKey: fixed-length, stable-order slots
+                    key={index}
+                  />
+                ))}
               </InputOTPGroup>
             </InputOTP>
           )}
@@ -82,7 +65,7 @@ export function VerifyCodeForm({ email }: VerifyCodeFormProps) {
 
         <Button
           className="w-full"
-          disabled={action.isPending || token.length < 6}
+          disabled={action.isPending || !form.formState.isValid}
           size="lg"
           type="submit"
         >
