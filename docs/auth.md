@@ -96,7 +96,7 @@ Canonical across all auth surfaces. Deviation requires updating this table.
 Every auth mutation runs through `next-safe-action`. The action surface is split across three files in `apps/dashboard/src/actions/`:
 
 - **`safe-action.ts`** — exports `actionClient`, the shared `createSafeActionClient` instance. Actions opt into user-facing error copy by throwing `SafeActionError("…")`; the shared `handleServerError` forwards `SafeActionError.message` to the client and collapses every other thrown error to next-safe-action's `DEFAULT_SERVER_ERROR_MESSAGE`. The field-leak rule in [Terminology](#terminology) applies to system errors too — never throw a `SafeActionError` whose copy reveals which input was wrong.
-- **`schema.ts`** — central zod schemas, imported by both the client (as the RHF resolver argument) and the server (as `inputSchema`). `baseActionSchema` carries the cross-cutting optional `redirectTo` field; per-action schemas will extend it (`baseActionSchema.extend({ … })`) when post-action navigation is wired.
+- **`schema.ts`** — central zod schemas, imported by both the client (as the RHF resolver argument) and the server (as `inputSchema`).
 - **`<name>.ts`** — one file per action (e.g. `continue.ts`). Decorate with `.metadata({ name: "<area>.<verb>" })` for log correlation, `.inputSchema(<schema from schema.ts>)`, then the handler.
 
 Pages bind to the action through `useHookFormAction(action, standardSchemaResolver(schema))` from `@next-safe-action/adapter-react-hook-form` — validation errors map back into `react-hook-form` `FieldErrors` automatically. The standard-schema resolver (not `zodResolver`) is required because the pinned `@hookform/resolvers` ↔ `zod 4.3` typed-version guard rejects `zodResolver` directly.
