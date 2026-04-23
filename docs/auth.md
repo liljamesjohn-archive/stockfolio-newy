@@ -25,13 +25,12 @@ Rules:
 
 Route group `(auth)` keeps auth pages out of the app shell layout; URLs stay warm.
 
-| URL           | File                                            | Purpose                                 |
-| ------------- | ----------------------------------------------- | --------------------------------------- |
-| `/continue`   | `apps/dashboard/app/(auth)/continue/page.tsx`   | Single entry for new + returning users  |
-| `/verify`     | `apps/dashboard/app/(auth)/verify/page.tsx`     | Enter 6-digit code after email sent     |
-| `/signed-out` | `apps/dashboard/app/(auth)/signed-out/page.tsx` | Landing after sign-out                  |
+| URL           | File                                            | Purpose                                  |
+| ------------- | ----------------------------------------------- | ---------------------------------------- |
+| `/continue`   | `apps/dashboard/app/(auth)/continue/page.tsx`   | Email entry + inline confirmation state  |
+| `/signed-out` | `apps/dashboard/app/(auth)/signed-out/page.tsx` | Landing after sign-out                   |
 
-One door. No `/signin`, `/signup`, `/login`, `/reset-password`.
+One door. No `/signin`, `/signup`, `/login`, `/reset-password`, `/verify`.
 
 ## Flows
 
@@ -39,22 +38,15 @@ One door. No `/signin`, `/signup`, `/login`, `/reset-password`.
 
 ```
 /continue → enter email
-         → Supabase sends email with 6-digit code + magic link
-         → /verify → paste code OR click link in email
+         → Supabase sends sign-in email (OTP code + magic link)
+         → /continue swaps to confirmation view ("Check your inbox")
+         → magic link (or code input, TBD) → /dashboard
          → if first sign-in → /onboarding → /dashboard
-         → else → /dashboard
 ```
 
 `signInWithOtp({ shouldCreateUser: true })` creates account for unknown email, signs in for known email. Branch on `user.created_at` to route first-timers through onboarding.
 
-### Verify
-
-```
-/verify → 6-digit code input (auto-focused, auto-submit on 6th digit)
-       → success → /dashboard (or /onboarding if first sign-in)
-```
-
-Resend CTA with 60s cooldown. "Didn't get it? Check your spam folder." helper text after 30s.
+Code input / magic-link callback land in follow-ups; until then the confirmation view is the terminal state in-product.
 
 ### Sign out
 
@@ -66,21 +58,23 @@ Avatar menu → Sign out → /signed-out (toast: "You've signed out")
 
 Canonical across all auth surfaces. Deviation requires updating this table.
 
-| Surface                         | Text                                                     |
-| ------------------------------- | -------------------------------------------------------- |
-| Marketing nav link              | **Continue** → routes to `/continue`                     |
-| `/continue` heading             | **Continue to Stockfolio**                               |
-| `/continue` subheading          | Enter your email. We'll send you a code.                 |
-| Email field label               | Your email                                               |
-| `/continue` primary CTA         | **Continue with email**                                  |
-| `/verify` heading               | **Enter your code**                                      |
-| `/verify` primary CTA           | **Continue**                                             |
-| `/verify` resend link           | Resend code *(60s cooldown → "Resend in 0:42")*          |
-| `/verify` error (bad code)      | That code didn't work. Try again or request a new one.   |
-| Avatar menu item                | **Sign out**                                             |
-| `/signed-out` toast             | You've signed out.                                       |
-| Verification email subject      | Your Stockfolio sign-in code                             |
-| Verification email CTA button   | **Continue to Stockfolio**                               |
+| Surface                          | Text                                                     |
+| -------------------------------- | -------------------------------------------------------- |
+| Marketing nav link               | **Continue** → routes to `/continue`                     |
+| `/continue` heading              | **Continue to Stockfolio**                               |
+| `/continue` subheading           | Enter your email. We'll send you a code.                 |
+| Email field label                | Your email                                               |
+| `/continue` primary CTA          | **Continue with email**                                  |
+| `/continue` submitting CTA       | **Sending…**                                             |
+| `/continue` privacy helper       | We'll never share your email.                            |
+| `/continue` rate-limit error     | Too many requests. Wait a minute, then try again.        |
+| `/continue` generic server error | Something went wrong. Please try again.                  |
+| `/continue` confirmation heading | **Check your inbox**                                     |
+| `/continue` confirmation sub     | We sent a sign-in email to `{email}`.                    |
+| Avatar menu item                 | **Sign out**                                             |
+| `/signed-out` toast              | You've signed out.                                       |
+| Verification email subject       | Your Stockfolio sign-in code                             |
+| Verification email CTA button    | **Continue to Stockfolio**                               |
 
 ## Decisions
 
@@ -95,6 +89,16 @@ Canonical across all auth surfaces. Deviation requires updating this table.
 | Passkeys / WebAuthn      | Deferred                                               | Revisit when Supabase WebAuthn exits beta                   |
 | Session storage          | HttpOnly cookies via `@supabase/ssr`                   | SSR-safe, XSS-resistant                                     |
 | User enumeration defense | Same response whether email exists or not              | OTP flow handles this by design                             |
+
+## Server actions
+
+Every auth mutation runs through `next-safe-action`. The action surface is split across three files in `apps/dashboard/src/actions/`:
+
+- **`safe-action.ts`** — exports `actionClient`, the shared `createSafeActionClient` instance. Actions opt into user-facing error copy by throwing `SafeActionError("…")`; the shared `handleServerError` forwards `SafeActionError.message` to the client and collapses every other thrown error to next-safe-action's `DEFAULT_SERVER_ERROR_MESSAGE`. The field-leak rule in [Terminology](#terminology) applies to system errors too — never throw a `SafeActionError` whose copy reveals which input was wrong.
+- **`schema.ts`** — central zod schemas, imported by both the client (as the RHF resolver argument) and the server (as `inputSchema`). `baseActionSchema` carries the cross-cutting optional `redirectTo` field; per-action schemas will extend it (`baseActionSchema.extend({ … })`) when post-action navigation is wired.
+- **`<name>.ts`** — one file per action (e.g. `continue.ts`). Decorate with `.metadata({ name: "<area>.<verb>" })` for log correlation, `.inputSchema(<schema from schema.ts>)`, then the handler.
+
+Pages bind to the action through `useHookFormAction(action, standardSchemaResolver(schema))` from `@next-safe-action/adapter-react-hook-form` — validation errors map back into `react-hook-form` `FieldErrors` automatically. The standard-schema resolver (not `zodResolver`) is required because the pinned `@hookform/resolvers` ↔ `zod 4.3` typed-version guard rejects `zodResolver` directly.
 
 ## Out of scope (for now)
 
