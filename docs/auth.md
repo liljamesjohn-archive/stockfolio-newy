@@ -39,14 +39,14 @@ One door. No `/signin`, `/signup`, `/login`, `/reset-password`, `/verify`.
 ```
 /continue → enter email
          → Supabase sends sign-in email (OTP code + magic link)
-         → /continue swaps to confirmation view ("Check your inbox")
-         → magic link (or code input, TBD) → /dashboard
+         → /continue swaps to OTP entry ("Enter your code")
+         → code accepted OR magic link clicked → /dashboard
          → if first sign-in → /onboarding → /dashboard
 ```
 
 `signInWithOtp({ shouldCreateUser: true })` creates account for unknown email, signs in for known email. Branch on `user.created_at` to route first-timers through onboarding.
 
-Code input / magic-link callback land in follow-ups; until then the confirmation view is the terminal state in-product.
+OTP entry renders today as a static placeholder (visual only, submit disabled). `verifyOtp` wiring and the magic-link callback route are follow-ups tracked in #19.
 
 ### Sign out
 
@@ -69,8 +69,9 @@ Canonical across all auth surfaces. Deviation requires updating this table.
 | `/continue` privacy helper       | We'll never share your email.                            |
 | `/continue` rate-limit error     | Too many requests. Wait a minute, then try again.        |
 | `/continue` generic server error | Something went wrong. Please try again.                  |
-| `/continue` confirmation heading | **Check your inbox**                                     |
-| `/continue` confirmation sub     | We sent a sign-in email to `{email}`.                    |
+| `/continue` code heading         | **Enter your code**                                      |
+| `/continue` code sub             | We sent a 6-digit code to `{email}`.                     |
+| `/continue` code primary CTA     | **Continue**                                             |
 | Avatar menu item                 | **Sign out**                                             |
 | `/signed-out` toast              | You've signed out.                                       |
 | Verification email subject       | Your Stockfolio sign-in code                             |
