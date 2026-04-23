@@ -23,7 +23,7 @@ export const continueWithEmail = actionClient
           "Too many requests. Wait a minute, then try again."
         );
       }
-      throw error;
+      throw new SafeActionError("Something went wrong. Please try again.");
     }
 
     return { email };
