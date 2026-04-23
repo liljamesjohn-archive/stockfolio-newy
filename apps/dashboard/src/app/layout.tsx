@@ -11,7 +11,10 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: PropsWithChildren) {
   return (
     <html className={fonts} lang="en" suppressHydrationWarning>
-      <body className="flex min-h-full flex-col" suppressHydrationWarning>
+      <body
+        className="flex min-h-screen flex-1 flex-col"
+        suppressHydrationWarning
+      >
         {children}
       </body>
     </html>
