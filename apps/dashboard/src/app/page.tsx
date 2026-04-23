@@ -1,6 +1,11 @@
 import { Button } from "@repo/design-system/button";
+import { createClient } from "@repo/supabase/server";
 
-export default function Home() {
+export default async function Home() {
+  const supabase = await createClient();
+  const { data } = await supabase.auth.getClaims();
+  const email = data?.claims.email as string | undefined;
+
   return (
     <main className="flex flex-1 flex-col items-center justify-center px-6 py-16">
       <div className="flex w-full max-w-xl flex-col items-center text-center">
@@ -26,7 +31,18 @@ export default function Home() {
         </Button>
       </div>
 
-      <footer className="fade-in mt-24 animate-in text-muted-foreground text-xs tabular-nums delay-500 duration-700">
+      <p className="fade-in mt-16 animate-in text-muted-foreground text-sm delay-400 duration-500">
+        {email ? (
+          <>
+            Signed in as{" "}
+            <span className="font-medium text-foreground">{email}</span>
+          </>
+        ) : (
+          "Guest"
+        )}
+      </p>
+
+      <footer className="fade-in mt-8 animate-in text-muted-foreground text-xs tabular-nums delay-500 duration-700">
         © {new Date().getFullYear()} Stockfolio
       </footer>
     </main>
