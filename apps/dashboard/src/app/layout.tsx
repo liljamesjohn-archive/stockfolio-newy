@@ -4,8 +4,8 @@ import { fonts } from "@repo/design-system/fonts";
 import type { PropsWithChildren } from "react";
 
 export const metadata: Metadata = {
-  title: "Stockfolio — Coming soon",
-  description: "A modern way to track your portfolio. Launching soon.",
+  title: "Stockfolio",
+  description: "Track your trading performance.",
 };
 
 export default function RootLayout({ children }: PropsWithChildren) {
