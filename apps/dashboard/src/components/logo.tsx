@@ -1,9 +1,9 @@
-export function Logo() {
+export function Logo({ className }: { className?: string }) {
   return (
     <svg
-      height="174"
+      className={className}
+      fill="none"
       viewBox="0 0 200 174"
-      width="200"
       xmlns="http://www.w3.org/2000/svg"
     >
       <title>Symmetrical V-Triangle Logo</title>
