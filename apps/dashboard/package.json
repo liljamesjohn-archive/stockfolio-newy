@@ -19,7 +19,7 @@
     "next-safe-action": "^8.5.2",
     "react": "catalog:",
     "react-dom": "catalog:",
-    "react-hook-form": "^7.73.1",
+    "react-hook-form": "^7.74.0",
     "zod": "catalog:"
   },
   "devDependencies": {
