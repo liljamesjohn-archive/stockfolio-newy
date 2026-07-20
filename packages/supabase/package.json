@@ -7,8 +7,8 @@
     "clean": "git clean -xdf .turbo node_modules"
   },
   "dependencies": {
-    "@supabase/ssr": "^0.10.2",
-    "@supabase/supabase-js": "^2.104.0"
+    "@supabase/ssr": "^0.12.3",
+    "@supabase/supabase-js": "^2.110.7"
   },
   "peerDependencies": {
     "@t3-oss/env-nextjs": "catalog:",
