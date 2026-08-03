@@ -1,13 +1,13 @@
 {
   "devDependencies": {
-    "@biomejs/biome": "2.4.12",
+    "@biomejs/biome": "2.5.6",
     "@commitlint/cli": "^20.5.0",
     "@commitlint/config-conventional": "^20.5.0",
     "@repo/typescript-config": "workspace:*",
-    "lefthook": "^2.1.6",
-    "turbo": "^2.9.6",
+    "lefthook": "^2.1.10",
+    "turbo": "^2.10.7",
     "typescript": "catalog:",
-    "ultracite": "7.6.0"
+    "ultracite": "7.9.4"
   },
   "name": "stockfolio",
   "scripts": {
